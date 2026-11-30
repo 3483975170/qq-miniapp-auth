@@ -1,0 +1,23 @@
+services:
+  napcat:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: napcat-whitelisted:latest
+    container_name: napcat
+    restart: unless-stopped
+    environment:
+      WEBUI_TOKEN: <在此填写你的 NapCat WebUI Token>
+      TZ: Asia/Shanghai
+    ports:
+      - "127.0.0.1:6099:6099"
+    volumes:
+      - ./data/qq:/app/.config/QQ
+      - ./data/config:/app/napcat/config
+      - ./data/plugins:/app/napcat/plugins
+    networks:
+      - qqnet
+
+networks:
+  qqnet:
+    external: true

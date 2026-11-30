@@ -1,0 +1,22 @@
+[Unit]
+Description=NapCat QQ NT (native headless)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/QQ
+Environment=NAPCAT_WEBUI_PREFERRED_PORT=6099
+Environment=TZ=Asia/Shanghai
+Environment=HOME=/root
+Environment=PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+ExecStart=/bin/bash -lc '/root/napcat/start-napcat.sh'
+Restart=always
+RestartSec=5
+KillMode=mixed
+TimeoutStopSec=20
+StandardOutput=append:/var/log/napcat.log
+StandardError=append:/var/log/napcat.log
+
+[Install]
+WantedBy=multi-user.target
