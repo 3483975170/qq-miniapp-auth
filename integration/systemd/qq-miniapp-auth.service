@@ -1,0 +1,18 @@
+[Unit]
+Description=qq-miniapp-auth (QR login + bridge)
+After=network-online.target napcat.service
+Wants=napcat.service
+
+[Service]
+Type=simple
+WorkingDirectory=/root/qq-miniapp-auth
+Environment=TZ=Asia/Shanghai
+ExecStart=/usr/local/bin/node start-all.js
+Restart=always
+RestartSec=5
+KillMode=control-group
+StandardOutput=append:/var/log/qq-miniapp-auth.log
+StandardError=append:/var/log/qq-miniapp-auth.log
+
+[Install]
+WantedBy=multi-user.target

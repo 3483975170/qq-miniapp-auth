@@ -1,0 +1,13 @@
+[Unit]
+Description=NapCat QR gateway self-heal watchdog
+After=docker.service
+Requires=docker.service
+
+[Service]
+Type=simple
+ExecStart=/root/napcat/qr-watchdog.sh
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,14 @@
+[Unit]
+Description=NapCat QR self-heal watchdog
+After=napcat.service
+
+[Service]
+Type=simple
+ExecStart=/bin/bash /root/napcat/qr-watchdog.sh
+Restart=always
+RestartSec=10
+StandardOutput=append:/var/log/napcat-watchdog.log
+StandardError=append:/var/log/napcat-watchdog.log
+
+[Install]
+WantedBy=multi-user.target
