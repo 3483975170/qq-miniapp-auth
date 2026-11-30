@@ -1,0 +1,14 @@
+# 依赖
+node_modules/
+# 敏感配置(真实密钥/token 绝不入库)
+.env
+.env.docker
+.env.local
+.env.*.local
+# 日志与运行时
+*.log
+auth.log
+runtime/
+data/
+# 系统
+.DS_Store

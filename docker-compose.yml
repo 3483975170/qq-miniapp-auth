@@ -1,0 +1,17 @@
+services:
+  qq-miniapp-auth:
+    build: .
+    container_name: qq-miniapp-auth
+    restart: unless-stopped
+    env_file:
+      - .env.docker
+    ports:
+      - "127.0.0.1:8787:8787"
+    volumes:
+      - /root/napcat/data/trigger:/trigger
+    networks:
+      - qqnet
+
+networks:
+  qqnet:
+    external: true
