@@ -1,5 +1,5 @@
 [Unit]
-Description=NapCat QQ NT (native headless)
+Description=NapCat QQ NT (native headless, Xvfb)
 After=network-online.target
 Wants=network-online.target
 
@@ -10,7 +10,7 @@ Environment=NAPCAT_WEBUI_PREFERRED_PORT=6099
 Environment=TZ=Asia/Shanghai
 Environment=HOME=/root
 Environment=PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
-ExecStart=/bin/bash -lc '/root/napcat/start-napcat.sh'
+ExecStart=/bin/bash -lc '/opt/qq-napcat/start-napcat.sh'
 Restart=always
 RestartSec=5
 KillMode=mixed

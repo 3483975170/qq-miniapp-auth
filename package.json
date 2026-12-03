@@ -1,19 +1,29 @@
 {
   "name": "qq-miniapp-auth",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "private": true,
-  "description": "NapCat QQ QR login and mini-app authorization API service",
+  "description": "NapCat QQ 扫码登录 + 小程序 OpenAuth 取 code API 服务",
   "type": "module",
+  "main": "src/server.js",
   "scripts": {
     "start": "node start-all.js",
-    "start:web": "node server.js",
-    "start:bridge": "node bridge.js",
-    "dev": "node --watch server.js",
-    "test": "node --test"
+    "start:web": "node src/server.js",
+    "start:bridge": "node src/bridge/server.js",
+    "dev": "node --watch src/server.js",
+    "test": "node --test \"test/**/*.test.js\"",
+    "check": "node --check start-all.js && node --test \"test/**/*.test.js\""
   },
   "engines": {
     "node": ">=20"
   },
+  "keywords": [
+    "napcat",
+    "qq",
+    "qrcode-login",
+    "openauth",
+    "miniapp"
+  ],
+  "license": "UNLICENSED",
   "dependencies": {
     "dotenv": "^16.4.7",
     "qrcode": "^1.5.4"

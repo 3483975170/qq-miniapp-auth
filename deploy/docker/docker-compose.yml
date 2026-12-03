@@ -1,0 +1,90 @@
+# ============================================================
+# 一体化部署：NapCat(QQ 内核) + qq-miniapp-auth(扫码 API)
+#
+#   cp .env.example .env        # 填 token
+#   mkdir -p data/{qq,config,plugins,trigger}
+#   cp -r napcat/plugin data/plugins/qq-miniapp-openauth
+#   docker compose up -d --build
+#
+# 只有 127.0.0.1 暴露端口：面板通过 Docker 内网用容器名访问。
+# ============================================================
+
+services:
+  napcat:
+    build:
+      context: ./napcat
+      dockerfile: Dockerfile
+    image: napcat-whitelisted:latest
+    container_name: napcat
+    restart: unless-stopped
+    shm_size: "512mb"
+    # 镜像自带 xvfb-run 在部分内核上会卡在「等 X server ready」，QQ 起不来。
+    # 显式启动 Xvfb 再前台跑 QQ，日志直接进 docker logs。
+    command:
+      - /bin/bash
+      - -c
+      - |
+        rm -f /tmp/.X99-lock
+        Xvfb :99 -screen 0 1280x1024x24 -nolisten tcp > /tmp/xvfb.log 2>&1 &
+        sleep 3
+        export DISPLAY=:99
+        cd /app
+        exec env LD_PRELOAD=./libnapcat_launcher.so /opt/QQ/qq --no-sandbox
+    environment:
+      WEBUI_TOKEN: ${WEBUI_TOKEN:?WEBUI_TOKEN is required}
+      # 让 QQ 的 user-data-dir 落在 /app/.config/QQ（已挂载），容器重建不丢缓存
+      HOME: /app
+      TZ: ${TZ:-Asia/Shanghai}
+    ports:
+      - "127.0.0.1:6099:6099"
+    volumes:
+      - ./data/qq:/app/.config/QQ
+      - ./data/config:/app/napcat/config
+      - ./data/plugins:/app/napcat/plugins
+    healthcheck:
+      # WebUI 起来即代表 QQ 进程在跑；扫码是否可用看 /api/health
+      test: ["CMD-SHELL", "bash -c 'exec 3<>/dev/tcp/127.0.0.1/6099' || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 60s
+    networks:
+      - qqnet
+
+  qq-miniapp-auth:
+    build:
+      context: ../..
+      dockerfile: Dockerfile
+    image: qq-miniapp-auth:local
+    container_name: qq-miniapp-auth
+    restart: unless-stopped
+    depends_on:
+      napcat:
+        condition: service_started
+    env_file:
+      - .env
+    ports:
+      - "127.0.0.1:8787:8787"
+    volumes:
+      # 自愈触发文件：容器内没有 Docker 权限，只能写这里交给宿主机 watchdog
+      - ./data/trigger:/trigger
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://127.0.0.1:8787/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    networks:
+      - qqnet
+      - botnet
+
+networks:
+  qqnet:
+    driver: bridge
+  botnet:
+    external: true
+    name: ${BOT_NETWORK:-qq-farm-bot_default}

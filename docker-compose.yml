@@ -1,17 +1,35 @@
+# ============================================================
+# 只部署扫码服务本身（NapCat 已在别处运行）
+#
+#   cp .env.example .env      # NAPCAT_* 指向已有的 NapCat
+#   docker compose up -d --build
+#
+# 想连 NapCat 一起部署，用 deploy/docker/docker-compose.yml。
+# ============================================================
+
 services:
   qq-miniapp-auth:
     build: .
+    image: qq-miniapp-auth:local
     container_name: qq-miniapp-auth
     restart: unless-stopped
     env_file:
-      - .env.docker
+      - .env
     ports:
       - "127.0.0.1:8787:8787"
     volumes:
-      - /root/napcat/data/trigger:/trigger
-    networks:
-      - qqnet
-
-networks:
-  qqnet:
-    external: true
+      # 自愈触发文件目录：必须与看门狗读的路径一致
+      - ./data/trigger:/trigger
+    extra_hosts:
+      # NapCat 跑在宿主机时，.env 里可以写 http://host.docker.internal:6099/api
+      - "host.docker.internal:host-gateway"
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://127.0.0.1:8787/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s

@@ -1,0 +1,20 @@
+[Unit]
+Description=NapCat QR gateway self-heal watchdog
+After=docker.service
+Requires=docker.service
+# 原生进程版改为：After=napcat.service
+
+[Service]
+Type=simple
+Environment=NAPCAT_DIR=/opt/qq-napcat
+# Docker 版用下面两行；原生进程版改成 systemctl stop|start napcat
+Environment=STOP_CMD=docker stop napcat
+Environment=START_CMD=docker start napcat
+ExecStart=/opt/qq-napcat/qr-watchdog.sh
+Restart=always
+RestartSec=5
+StandardOutput=append:/var/log/napcat-watchdog.log
+StandardError=append:/var/log/napcat-watchdog.log
+
+[Install]
+WantedBy=multi-user.target
