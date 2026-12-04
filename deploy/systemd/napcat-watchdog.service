@@ -2,22 +2,21 @@
 Description=NapCat QR gateway self-heal watchdog
 After=docker.service
 Requires=docker.service
-# 原生进程版改为：After=napcat.service
 
 [Service]
 Type=simple
 Environment=NAPCAT_DIR=/opt/qq-napcat
-# 触发文件：与 compose 里 ./data/trigger:/trigger 对应
 Environment=TRIGGER_FILE=/opt/qq-napcat/data/trigger/revive
-# 巡检间隔 / 连续异常阈值 / 主动 revive 冷却 / 被动触发冷却（秒）
-# 调大阈值可以避免网关短暂抖动时清库重启
 Environment=INTERVAL=20
 Environment=THRESHOLD=3
 Environment=COOLDOWN=600
 Environment=TRIGGER_COOLDOWN=60
-# Docker 版用下面两行；原生进程版改成 systemctl stop|start napcat
-Environment=STOP_CMD=docker stop napcat
-Environment=START_CMD=docker start napcat
+Environment=PROBE_INTERVAL=60
+# 注意：值里带空格的必须加引号。写成 Environment=STOP_CMD=docker stop napcat
+# 时 systemd 只取到 STOP_CMD=docker，后面的参数被丢弃，命令静默失效。
+Environment="STOP_CMD=docker stop napcat"
+Environment="START_CMD=docker start napcat"
+Environment="RESTART_CMD=docker restart napcat"
 ExecStart=/opt/qq-napcat/qr-watchdog.sh
 Restart=always
 RestartSec=5
