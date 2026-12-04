@@ -7,6 +7,14 @@ Requires=docker.service
 [Service]
 Type=simple
 Environment=NAPCAT_DIR=/opt/qq-napcat
+# 触发文件：与 compose 里 ./data/trigger:/trigger 对应
+Environment=TRIGGER_FILE=/opt/qq-napcat/data/trigger/revive
+# 巡检间隔 / 连续异常阈值 / 主动 revive 冷却 / 被动触发冷却（秒）
+# 调大阈值可以避免网关短暂抖动时清库重启
+Environment=INTERVAL=20
+Environment=THRESHOLD=3
+Environment=COOLDOWN=600
+Environment=TRIGGER_COOLDOWN=60
 # Docker 版用下面两行；原生进程版改成 systemctl stop|start napcat
 Environment=STOP_CMD=docker stop napcat
 Environment=START_CMD=docker start napcat
